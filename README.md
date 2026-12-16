@@ -19,7 +19,7 @@ Angka akurasi belum ditentukan atau dijanjikan di muka. Notebook menghitung accu
 
 ## Training di Google Colab
 
-1. Unggah notebook ke Colab atau buka notebook setelah proyek tersedia di GitHub.
+1. Setelah repository tersedia di GitHub, clone repository ke Colab (`!git clone https://github.com/FebrianAlkadir/UAS-PCD.git`) atau unggah notebook bersama folder `src/`.
 2. Pilih **Runtime > Change runtime type > T4 GPU** bila tersedia.
 3. Jalankan cell berurutan. Saat diminta, masukkan Roboflow API key di prompt tersembunyi. Jangan menaruh key di cell, file, screenshot, atau commit.
 4. Dataset diambil dari workspace `tomato-leaf-diseases-0n4pp`, project `tomato-n9beu`, version `4`, format `voc`.
@@ -35,7 +35,7 @@ Roboflow key yang pernah ditempel di chat tidak disalin ke source code. Jika key
 3. Buka folder `android/` dengan Android Studio, sinkronkan Gradle, lalu build APK melalui **Build > Build Bundle(s) / APK(s) > Build APK(s)**.
 4. Instal APK di Android. Pilih satu foto daun tomat; prediksi berjalan sepenuhnya offline.
 
-Tanpa kedua asset model tersebut, aplikasi menampilkan pesan bahwa model belum dipasang; tidak ada bobot palsu yang disertakan. Ikon aplikasi menggunakan logo yang diberikan.
+Tanpa kedua asset model tersebut, aplikasi menampilkan pesan bahwa model belum dipasang; tidak ada bobot palsu yang disertakan. Ikon sementara memakai ilustrasi daun generik. Logo lampiran tidak disertakan dalam build publik karena hak distribusinya belum dikonfirmasi.
 
 ### Build dari terminal
 
