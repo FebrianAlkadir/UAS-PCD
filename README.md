@@ -1,0 +1,56 @@
+# Deteksi Penyakit Daun Tomat (offline Android)
+
+Proyek UAS PCD: model klasifikasi penyakit daun tomat yang dilatih dari anotasi VOC Roboflow dan dijalankan lokal di Android memakai TensorFlow Lite. Foto yang dipilih tetap diproses di perangkat; aplikasi tidak memerlukan koneksi internet saat inferensi.
+
+> APK adalah file Android biasa dan didistribusikan terpisah. Program tidak disamarkan atau disisipkan sebagai executable di dalam gambar.
+
+## Pilihan model
+
+Model yang dipilih adalah **EfficientNetV2B0**, bukan keluarga MobileNet. Versi ini merupakan classifier transfer-learning yang relatif ringkas dan memiliki rasio akurasi/komputasi yang baik untuk target ponsel. Dari daftar model teman, yang paling dekat adalah EfficientNetB0; V2B0 adalah varian berbeda dan dipilih karena cocok untuk klasifikasi gambar serta ekspor TFLite. Model deteksi seperti YOLO/RT-DETR tidak diperlukan untuk keluaran satu kelas penyakit per foto; kotak VOC dipakai untuk mengambil crop daun saat training.
+
+Angka akurasi belum ditentukan atau dijanjikan di muka. Notebook menghitung accuracy, macro-F1, confusion matrix, dan metrik TFLite pada split test yang tidak dipakai untuk training. Hasil hanya sah setelah training selesai dengan dataset versi 4.
+
+## Isi proyek
+
+- `notebooks/train_tomato_efficientnetv2b0.ipynb`: pipeline Colab/local, download dataset Roboflow VOC, training, evaluasi, ekspor TFLite.
+- `src/train.py`: logika training yang dipanggil notebook.
+- `android/`: aplikasi Android Java yang melakukan inferensi dengan model TFLite terpasang.
+- `requirements.txt`: paket Python.
+
+## Training di Google Colab
+
+1. Unggah notebook ke Colab atau buka notebook setelah proyek tersedia di GitHub.
+2. Pilih **Runtime > Change runtime type > T4 GPU** bila tersedia.
+3. Jalankan cell berurutan. Saat diminta, masukkan Roboflow API key di prompt tersembunyi. Jangan menaruh key di cell, file, screenshot, atau commit.
+4. Dataset diambil dari workspace `tomato-leaf-diseases-0n4pp`, project `tomato-n9beu`, version `4`, format `voc`.
+5. Hasil disimpan di `artifacts/`: `best_model.keras`, `tomato_efficientnetv2b0.tflite`, label, metrik, dan `android_model_bundle.zip`.
+6. Notebook menawarkan unduhan ZIP di Colab. ZIP berisi model dan label untuk pemasangan ke aplikasi.
+
+Roboflow key yang pernah ditempel di chat tidak disalin ke source code. Jika key tersebut memang aktif, sebaiknya rotasi/revoke di akun Roboflow dan masukkan key pengganti hanya ke prompt notebook.
+
+## Menyiapkan aplikasi Android
+
+1. Ekstrak `android_model_bundle.zip`.
+2. Salin `model.tflite` dan `labels.txt` ke `android/app/src/main/assets/`.
+3. Buka folder `android/` dengan Android Studio, sinkronkan Gradle, lalu build APK melalui **Build > Build Bundle(s) / APK(s) > Build APK(s)**.
+4. Instal APK di Android. Pilih satu foto daun tomat; prediksi berjalan sepenuhnya offline.
+
+Tanpa kedua asset model tersebut, aplikasi menampilkan pesan bahwa model belum dipasang; tidak ada bobot palsu yang disertakan. Ikon aplikasi menggunakan logo yang diberikan.
+
+### Build dari terminal
+
+Dengan Android SDK, JDK 17 atau lebih baru yang didukung Android Gradle Plugin, dan Gradle 8.7:
+
+```powershell
+cd android
+gradle assembleDebug
+```
+
+APK debug muncul di `android/app/build/outputs/apk/debug/app-debug.apk`. Untuk rilis publik, buat APK release bertanda tangan melalui Android Studio dan simpan ke halaman Releases GitHub. Jangan unggah keystore atau password signing ke repository.
+
+## Batasan & interpretasi
+
+- Dataset VOC berisi kotak objek, sehingga training menggunakan crop dari bounding box; aplikasi mengklasifikasikan foto daun yang dipilih, bukan mendeteksi koordinat banyak daun.
+- Foto yang ideal menampilkan satu daun dengan jelas dan cukup dekat.
+- EfficientNetV2B0 adalah keputusan arsitektur yang sesuai untuk klasifikasi/mobile, bukan jaminan akurasi tertinggi pada dataset ini. Evaluasi test dan inspeksi confusion matrix tetap wajib.
+- APK dan bobot model tidak dibuat dalam sesi ini karena data Roboflow memerlukan key privat yang harus Anda masukkan sendiri, dan bobot terlatih tidak boleh direkayasa/dipalsukan.

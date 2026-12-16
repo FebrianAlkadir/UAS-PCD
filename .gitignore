@@ -1,0 +1,16 @@
+# Dataset downloads and generated training files
+.qodo/
+data/
+artifacts/
+__pycache__/
+.venv/
+venv/
+.ipynb_checkpoints/
+
+# Android/Gradle outputs
+.gradle/
+android/.gradle/
+android/local.properties
+android/**/build/
+android/gradlew
+android/gradlew.bat

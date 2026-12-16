@@ -1,0 +1,5 @@
+roboflow>=1.7.5
+tensorflow>=2.16
+scikit-learn>=1.4
+pillow>=10.0
+numpy>=1.26
