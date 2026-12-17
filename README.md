@@ -8,7 +8,7 @@ Proyek UAS PCD: model klasifikasi penyakit daun tomat yang dilatih dari anotasi 
 
 Model yang dipilih adalah **EfficientNetV2B0**, bukan keluarga MobileNet. Versi ini merupakan classifier transfer-learning yang relatif ringkas dan memiliki rasio akurasi/komputasi yang baik untuk target ponsel. Dari daftar model teman, yang paling dekat adalah EfficientNetB0; V2B0 adalah varian berbeda dan dipilih karena cocok untuk klasifikasi gambar serta ekspor TFLite. Model deteksi seperti YOLO/RT-DETR tidak diperlukan untuk keluaran satu kelas penyakit per foto; kotak VOC dipakai untuk mengambil crop daun saat training.
 
-Angka akurasi belum ditentukan atau dijanjikan di muka. Notebook menghitung accuracy, macro-F1, confusion matrix, dan metrik TFLite pada split test yang tidak dipakai untuk training. Hasil hanya sah setelah training selesai dengan dataset versi 4.
+Satu run lokal pada dataset versi 4 (100 crop test) menghasilkan akurasi Keras **68%**, akurasi TFLite **67%**, dan macro-F1 TFLite **0,670**. Ini hasil satu run, bukan jaminan. Notebook menampilkan confusion matrix, distribusi kelas, dan contoh prediksi untuk membantu analisis kesalahan.
 
 ## Isi proyek
 
@@ -30,12 +30,11 @@ Roboflow key yang pernah ditempel di chat tidak disalin ke source code. Jika key
 
 ## Menyiapkan aplikasi Android
 
-1. Ekstrak `android_model_bundle.zip`.
-2. Salin `model.tflite` dan `labels.txt` ke `android/app/src/main/assets/`.
-3. Buka folder `android/` dengan Android Studio, sinkronkan Gradle, lalu build APK melalui **Build > Build Bundle(s) / APK(s) > Build APK(s)**.
-4. Instal APK di Android. Pilih satu foto daun tomat; prediksi berjalan sepenuhnya offline.
+1. Model TFLite hasil training dan `labels.txt` sudah disertakan di `android/app/src/main/assets/`. Jika retraining, ekstrak `android_model_bundle.zip` dan ganti dua file tersebut.
+2. Buka folder `android/` dengan Android Studio, sinkronkan Gradle, lalu build APK melalui **Build > Build Bundle(s) / APK(s) > Build APK(s)**.
+3. Instal APK di Android. Pilih satu foto daun tomat; prediksi berjalan sepenuhnya offline.
 
-Tanpa kedua asset model tersebut, aplikasi menampilkan pesan bahwa model belum dipasang; tidak ada bobot palsu yang disertakan. Ikon sementara memakai ilustrasi daun generik. Logo lampiran tidak disertakan dalam build publik karena hak distribusinya belum dikonfirmasi.
+Model terlatih yang dievaluasi berada di assets, sehingga APK dapat dibangun langsung dari clone repository. Ikon memakai ilustrasi daun generik; logo lampiran tidak disertakan.
 
 ### Build dari terminal
 
@@ -46,11 +45,12 @@ cd android
 gradle assembleDebug
 ```
 
-APK debug muncul di `android/app/build/outputs/apk/debug/app-debug.apk`. Untuk rilis publik, buat APK release bertanda tangan melalui Android Studio dan simpan ke halaman Releases GitHub. Jangan unggah keystore atau password signing ke repository.
+APK debug muncul di `android/app/build/outputs/apk/debug/app-debug.apk`. APK debug cocok untuk uji/demo; untuk distribusi rilis, buat APK release bertanda tangan dan unggah ke halaman Releases GitHub. Jangan unggah keystore atau password signing ke repository.
 
 ## Batasan & interpretasi
 
 - Dataset VOC berisi kotak objek, sehingga training menggunakan crop dari bounding box; aplikasi mengklasifikasikan foto daun yang dipilih, bukan mendeteksi koordinat banyak daun.
 - Foto yang ideal menampilkan satu daun dengan jelas dan cukup dekat.
 - EfficientNetV2B0 adalah keputusan arsitektur yang sesuai untuk klasifikasi/mobile, bukan jaminan akurasi tertinggi pada dataset ini. Evaluasi test dan inspeksi confusion matrix tetap wajib.
-- APK dan bobot model tidak dibuat dalam sesi ini karena data Roboflow memerlukan key privat yang harus Anda masukkan sendiri, dan bobot terlatih tidak boleh direkayasa/dipalsukan.
+- Bobot `.keras`, TFLite, label, dan bundle Android telah dihasilkan lokal di `artifacts/`. Artefak/dataset dikecualikan dari Git; ZIP bundle dapat digunakan untuk menyiapkan APK.
+- Angka satu run ini lebih rendah dari sasaran ideal. Tinjau confusion matrix, contoh prediksi, kualitas crop, dan variasi training sebelum menyebut model siap produksi.

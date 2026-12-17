@@ -1,6 +1,8 @@
 # Dataset downloads and generated training files
 .qodo/
 data/
+tomato-*/
+contoh punya teman saya/
 artifacts/
 __pycache__/
 .venv/
@@ -14,3 +16,4 @@ android/local.properties
 android/**/build/
 android/gradlew
 android/gradlew.bat
+/TomatoLeafOffline-debug.apk
